@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simple Sheet Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; padding: 16px; background: #f5f5f7; color: #111827; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    h2 { font-size: 18px; margin: 16px 0 8px; }
+    h3 { font-size: 16px; margin: 12px 0 6px; }
+    .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 16px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #ffffff; border-radius: 16px; padding: 16px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06); margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #4f46e5; }
+    label { display: block; font-size: 12px; margin-bottom: 4px; color: #4b5563; }
+    input, select, textarea {
+      width: 100%; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid #d1d5db; font-size: 13px; outline: none;
+      background: #f9fafb;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.3);
+      background: #ffffff;
+    }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    button {
+      padding: 8px 14px; border-radius: 999px; border: none;
+      font-size: 13px; cursor: pointer; background: #4f46e5;
+      color: white; font-weight: 500; margin-top: 8px;
+    }
+    button.small { padding: 4px 10px; font-size: 11px; border-radius: 999px; }
+    button.danger { background: #f97373; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+    .stat-card { background: #111827; color: white; padding: 10px 12px; border-radius: 12px; }
+    .stat-label { font-size: 11px; text-transform: uppercase; opacity: 0.7; letter-spacing: 0.04em; }
+    .stat-value { font-size: 18px; font-weight: 600; margin-top: 2px; }
+    .stat-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    th { background: #f9fafb; font-weight: 600; font-size: 11px; text-transform: uppercase; color: #6b7280; }
+    tbody tr:nth-child(even) { background: #f9fafb; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; background: #f3f4f6;
+    }
+    .pill.material-acrylic { background: #ecfeff; color: #0f766e; }
+    .pill.material-golden { background: #fef3c7; color: #92400e; }
+    .pill.material-milky { background: #e0f2fe; color: #1d4ed8; }
+    .pill.material-other { background: #e5e7eb; color: #374151; }
+    .muted { color: #6b7280; font-size: 12px; }
+    .right { text-align: right; }
+    .empty { font-size: 12px; color: #9ca3af; font-style: italic; padding: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>Simple Sheet Purchase & Cutting Portal</h1>
+  <div class="subtitle">
+    Kitna sheet kharida, kitna cutting hua, kitna balance aur kitna paisa dena hai – plus <strong>other item purchase</strong> – 
+    aur ab <strong>per material balance (Acrylic / Golden / Milky / Mono)</strong> bhi.
+  </div>
+
+  <div class="layout">
+    <!-- LEFT SIDE: INPUT FORMS -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Add Purchase (Sheets)</h2>
+          <span class="badge">Vendor: Shree Sign</span>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="purchaseDate">Date</label>
+            <input type="date" id="purchaseDate" />
+          </div>
+          <div>
+            <label for="purchaseVendor">Vendor</label>
+            <input type="text" id="purchaseVendor" value="Shree Sign" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="purchaseMaterial">Material</label>
+            <select id="purchaseMaterial">
+              <option value="Acrylic">Acrylic (₹4400 / 8×4)</option>
+              <option value="Mono Acrylic">Mono Acrylic (₹4600 / 8×4)</option>
+              <option value="Golden">Golden (₹2600 / 8×4)</option>
+              <option value="Milky">Milky (₹4500 / 8×4)</option>
+              <option value="Other">Other (manual rate nahi, sirf sq ft)</option>
+            </select>
+          </div>
+          <div>
+            <label for="purchaseQty">Qty (No. of sheets)</label>
+            <input type="number" id="purchaseQty" min="1" step="1" value="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="purchaseWidth">Width (feet)</label>
+            <input type="number" id="purchaseWidth" min="0" step="0.01" value="4" />
+          </div>
+          <div>
+            <label for="purchaseHeight">Height (feet)</label>
+            <input type="number" id="purchaseHeight" min="0" step="0.01" value="8" />
+          </div>
+        </div>
+
+        <div class="muted" id="purchasePreview">
+          Area: 1 sheet of 8 × 4 ft = 32.00 sq ft | Amount: ₹0.00
+        </div>
+
+        <button id="addPurchaseBtn">Add Purchase</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Add Other Item Purchase</h2>
+          <span class="badge">Example: LED, clamp, frame, screw etc.</span>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="extraDate">Date</label>
+            <input type="date" id="extraDate" />
+          </div>
+          <div>
+            <label for="extraVendor">Vendor</label>
+            <input type="text" id="extraVendor" value="Shree Sign" />
+          </div>
+        </div>
+
+        <label for="extraName">Item name</label>
+        <input type="text" id="extraName" placeholder="e.g. LED, frame, clamp, supply etc." />
+
+        <div class="row">
+          <div>
+            <label for="extraAmount">Amount (₹)</label>
+            <input type="number" id="extraAmount" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+
+        <button id="addExtraBtn">Add Other Item</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Add Cutting</h2>
+          <span class="badge">Khan @ ₹22 / sq ft</span>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="cutDate">Date</label>
+            <input type="date" id="cutDate" />
+          </div>
+          <div>
+            <label for="cutVendor">Cutter</label>
+            <input type="text" id="cutVendor" value="Khan" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="cutMaterial">Material</label>
+            <select id="cutMaterial">
+              <option value="Acrylic">Acrylic</option>
+              <option value="Mono Acrylic">Mono Acrylic</option>
+              <option value="Golden">Golden</option>
+              <option value="Milky">Milky</option>
+              <option value="Other">Other / Mixed</option>
+            </select>
+          </div>
+          <div>
+            <label for="cutArea">Area cut (sq ft)</label>
+            <input type="number" id="cutArea" min="0" step="0.01" value="22" />
+          </div>
+        </div>
+
+        <label for="cutDesc">Description (optional)</label>
+        <textarea id="cutDesc" rows="2" placeholder="Client / kaam ka naam"></textarea>
+
+        <div class="muted" id="cutPreview">
+          Cutting charge: ₹0.00
+        </div>
+
+        <button id="addCutBtn">Add Cutting</button>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: SUMMARY + TABLES -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Summary</h2>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Purchased</div>
+            <div class="stat-value" id="sumPurchased">0.00</div>
+            <div class="stat-sub">sq ft (sheets)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Cutting</div>
+            <div class="stat-value" id="sumCut">0.00</div>
+            <div class="stat-sub">sq ft</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Balance</div>
+            <div class="stat-value" id="sumBalance">0.00</div>
+            <div class="stat-sub">sq ft (purchased − cutting)</div>
+          </div>
+        </div>
+
+        <h3>Material-wise Balance (sq ft)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th class="right">Purchased</th>
+              <th class="right">Cut</th>
+              <th class="right">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="materialSummaryBody">
+          </tbody>
+        </table>
+
+        <h3>Billing</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="right">Detail</th>
+              <th class="right">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="billingBody">
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Purchase History (Sheets)</h2>
+        </div>
+        <div id="purchaseTableContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Other Item Purchase History</h2>
+        </div>
+        <div id="extraTableContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Cutting History</h2>
+        </div>
+        <div id="cutTableContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "simpleSheetPortalV2";
+    const STD_WIDTH = 4;
+    const STD_HEIGHT = 8;
+    const STD_AREA = STD_WIDTH * STD_HEIGHT;
+    const MATERIAL_PRICES_8x4 = {
+      "Acrylic": 4400,
+      "Mono Acrylic": 4600,
+      "Golden": 2600,
+      "Milky": 4500
+    };
+    const CUT_RATE = 22;
+
+    let state = { purchases: [], cuts: [], extras: [] };
+
+    function fmt(n) { return Number(n || 0).toFixed(2); }
+    function money(n) { return "₹" + fmt(n); }
+
+    function materialClass(material) {
+      const m = (material || "").toLowerCase();
+      if (m.includes("acrylic")) return "material-acrylic";
+      if (m.includes("gold")) return "material-golden";
+      if (m.includes("milky")) return "material-milky";
+      return "material-other";
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed) {
+            state.purchases = Array.isArray(parsed.purchases) ? parsed.purchases : [];
+            state.cuts = Array.isArray(parsed.cuts) ? parsed.cuts : [];
+            state.extras = Array.isArray(parsed.extras) ? parsed.extras : [];
+          }
+        }
+      } catch (e) {
+        console.error("loadState error", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("saveState error", e);
+      }
+    }
+
+    function renderMaterialSummary() {
+      const tbody = document.getElementById("materialSummaryBody");
+      tbody.innerHTML = "";
+
+      const mats = {};
+
+      state.purchases.forEach(p => {
+        const m = p.material || "Other";
+        if (!mats[m]) mats[m] = { purchased: 0, cut: 0 };
+        mats[m].purchased += p.area || 0;
+      });
+
+      state.cuts.forEach(c => {
+        const m = c.material || "Other";
+        if (!mats[m]) mats[m] = { purchased: 0, cut: 0 };
+        mats[m].cut += c.area || 0;
+      });
+
+      const keys = Object.keys(mats);
+      if (!keys.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "empty";
+        td.textContent = "Abhi koi sheet entry nahi hai.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      keys.forEach(m => {
+        const row = mats[m];
+        const bal = (row.purchased || 0) - (row.cut || 0);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${m}</td>
+          <td class="right">${fmt(row.purchased)}</td>
+          <td class="right">${fmt(row.cut)}</td>
+          <td class="right">${fmt(bal)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderSummaryAndBilling() {
+      const totalPurchasedArea = state.purchases.reduce((s, p) => s + (p.area || 0), 0);
+      const totalPurchasedAmount = state.purchases.reduce((s, p) => s + (p.amount || 0), 0);
+      const totalCutArea = state.cuts.reduce((s, c) => s + (c.area || 0), 0);
+      const totalCutAmount = totalCutArea * CUT_RATE;
+      const balance = totalPurchasedArea - totalCutArea;
+
+      const totalExtraAmount = state.extras.reduce((s, e) => s + (e.amount || 0), 0);
+      const extraCount = state.extras.length;
+
+      document.getElementById("sumPurchased").textContent = fmt(totalPurchasedArea);
+      document.getElementById("sumCut").textContent = fmt(totalCutArea);
+      document.getElementById("sumBalance").textContent = fmt(balance);
+
+      const tbody = document.getElementById("billingBody");
+      tbody.innerHTML = "";
+
+      if (totalPurchasedAmount === 0 && totalCutAmount === 0 && totalExtraAmount === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.className = "empty";
+        td.textContent = "Abhi koi amount nahi. Purchase / cutting / other item add karein.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      if (totalPurchasedAmount > 0) {
+        const tr1 = document.createElement("tr");
+        tr1.innerHTML = `
+          <td><strong>Sheets (Shree Sign)</strong></td>
+          <td class="right">${fmt(totalPurchasedArea)} sq ft</td>
+          <td class="right"><strong>${money(totalPurchasedAmount)}</strong></td>
+        `;
+        tbody.appendChild(tr1);
+      }
+
+      if (totalExtraAmount > 0) {
+        const trExtra = document.createElement("tr");
+        trExtra.innerHTML = `
+          <td><strong>Other Items</strong></td>
+          <td class="right">${extraCount} item(s)</td>
+          <td class="right"><strong>${money(totalExtraAmount)}</strong></td>
+        `;
+        tbody.appendChild(trExtra);
+      }
+
+      if (totalCutAmount > 0) {
+        const tr2 = document.createElement("tr");
+        tr2.innerHTML = `
+          <td><strong>Cutting (Khan)</strong></td>
+          <td class="right">${fmt(totalCutArea)} sq ft @ ₹${CUT_RATE}/sq ft</td>
+          <td class="right"><strong>${money(totalCutAmount)}</strong></td>
+        `;
+        tbody.appendChild(tr2);
+      }
+
+      const grand = totalPurchasedAmount + totalCutAmount + totalExtraAmount;
+      const tr3 = document.createElement("tr");
+      tr3.innerHTML = `
+        <td><strong>Total Payable</strong></td>
+        <td class="right"></td>
+        <td class="right"><strong>${money(grand)}</strong></td>
+      `;
+      tbody.appendChild(tr3);
+    }
+
+    function renderPurchaseTable() {
+      const container = document.getElementById("purchaseTableContainer");
+      if (!state.purchases.length) {
+        container.innerHTML = '<div class="empty">No sheet purchases.</div>';
+        return;
+      }
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Vendor</th>
+              <th>Material</th>
+              <th class="right">Size (ft)</th>
+              <th class="right">Qty</th>
+              <th class="right">Area (sq ft)</th>
+              <th class="right">Amount (₹)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      state.purchases.forEach(p => {
+        const matClass = materialClass(p.material);
+        const sizeStr = (p.height || 0) + " × " + (p.width || 0);
+        html += `
+          <tr>
+            <td>${p.date || "-"}</td>
+            <td>${p.vendor || "-"}</td>
+            <td><span class="pill ${matClass}">${p.material || "-"}</span></td>
+            <td class="right">${sizeStr}</td>
+            <td class="right">${p.qty || 0}</td>
+            <td class="right">${fmt(p.area || 0)}</td>
+            <td class="right">${fmt(p.amount || 0)}</td>
+            <td class="right">
+              <button class="small danger" onclick="deletePurchase('${p.id}')">X</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += "</tbody></table>";
+      container.innerHTML = html;
+    }
+
+    function renderExtraTable() {
+      const container = document.getElementById("extraTableContainer");
+      if (!state.extras.length) {
+        container.innerHTML = '<div class="empty">No other item purchases.</div>';
+        return;
+      }
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Vendor</th>
+              <th>Item</th>
+              <th class="right">Amount (₹)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      state.extras.forEach(e => {
+        html += `
+          <tr>
+            <td>${e.date || "-"}</td>
+            <td>${e.vendor || "-"}</td>
+            <td>${e.name || "-"}</td>
+            <td class="right">${fmt(e.amount || 0)}</td>
+            <td class="right">
+              <button class="small danger" onclick="deleteExtra('${e.id}')">X</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += "</tbody></table>";
+      container.innerHTML = html;
+    }
+
+    function renderCutTable() {
+      const container = document.getElementById("cutTableContainer");
+      if (!state.cuts.length) {
+        container.innerHTML = '<div class="empty">No cutting entries.</div>';
+        return;
+      }
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Vendor</th>
+              <th>Material</th>
+              <th>Description</th>
+              <th class="right">Area (sq ft)</th>
+              <th class="right">Charge (₹)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      state.cuts.forEach(c => {
+        const matClass = materialClass(c.material);
+        const charge = (c.area || 0) * CUT_RATE;
+        html += `
+          <tr>
+            <td>${c.date || "-"}</td>
+            <td>${c.vendor || "-"}</td>
+            <td><span class="pill ${matClass}">${c.material || "-"}</span></td>
+            <td>${c.description || ""}</td>
+            <td class="right">${fmt(c.area || 0)}</td>
+            <td class="right">${fmt(charge)}</td>
+            <td class="right">
+              <button class="small danger" onclick="deleteCut('${c.id}')">X</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += "</tbody></table>";
+      container.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderSummaryAndBilling();
+      renderMaterialSummary();
+      renderPurchaseTable();
+      renderExtraTable();
+      renderCutTable();
+    }
+
+    function deletePurchase(id) {
+      if (!confirm("Delete this purchase?")) return;
+      state.purchases = state.purchases.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function deleteExtra(id) {
+      if (!confirm("Delete this other item?")) return;
+      state.extras = state.extras.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function deleteCut(id) {
+      if (!confirm("Delete this cutting entry?")) return;
+      state.cuts = state.cuts.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    window.deletePurchase = deletePurchase;
+    window.deleteExtra = deleteExtra;
+    window.deleteCut = deleteCut;
+
+    function setupPurchaseForm() {
+      const qtyEl = document.getElementById("purchaseQty");
+      const wEl = document.getElementById("purchaseWidth");
+      const hEl = document.getElementById("purchaseHeight");
+      const matEl = document.getElementById("purchaseMaterial");
+      const prevEl = document.getElementById("purchasePreview");
+
+      function computeAmount(area, material) {
+        const price8x4 = MATERIAL_PRICES_8x4[material];
+        if (!price8x4 || !area) return 0;
+        const ratePerSqFt = price8x4 / STD_AREA;
+        return area * ratePerSqFt;
+      }
+
+      function updatePreview() {
+        const qty = parseFloat(qtyEl.value) || 0;
+        const w = parseFloat(wEl.value) || 0;
+        const h = parseFloat(hEl.value) || 0;
+        const mat = matEl.value;
+        const area = qty * w * h;
+        const amount = computeAmount(area, mat);
+        prevEl.textContent =
+          `Area: ${qty} sheet(s) of ${h} × ${w} ft = ${fmt(area)} sq ft | Amount: ${money(amount)}`;
+      }
+
+      qtyEl.addEventListener("input", updatePreview);
+      wEl.addEventListener("input", updatePreview);
+      hEl.addEventListener("input", updatePreview);
+      matEl.addEventListener("change", updatePreview);
+      updatePreview();
+
+      document.getElementById("addPurchaseBtn").addEventListener("click", () => {
+        const date = document.getElementById("purchaseDate").value;
+        const vendor = document.getElementById("purchaseVendor").value.trim();
+        const material = matEl.value;
+        const qty = parseFloat(qtyEl.value);
+        const w = parseFloat(wEl.value);
+        const h = parseFloat(hEl.value);
+
+        if (!date) { alert("Date daaliye."); return; }
+        if (!vendor) { alert("Vendor name daaliye."); return; }
+        if (!qty || qty <= 0 || !w || !h) { alert("Qty aur size sahi daaliye."); return; }
+
+        const area = qty * w * h;
+        const price8x4 = MATERIAL_PRICES_8x4[material];
+        const ratePerSqFt = price8x4 ? price8x4 / STD_AREA : 0;
+        const amount = area * ratePerSqFt;
+
+        const entry = {
+          id: "P" + Date.now() + Math.random().toString(16).slice(2),
+          date, vendor, material, qty, width: w, height: h, area, amount
+        };
+        state.purchases.push(entry);
+        saveState();
+        renderAll();
+      });
+    }
+
+    function setupExtraForm() {
+      const dateEl = document.getElementById("extraDate");
+      const vendorEl = document.getElementById("extraVendor");
+      const nameEl = document.getElementById("extraName");
+      const amtEl = document.getElementById("extraAmount");
+
+      document.getElementById("addExtraBtn").addEventListener("click", () => {
+        const date = dateEl.value;
+        const vendor = vendorEl.value.trim();
+        const name = nameEl.value.trim();
+        const amount = parseFloat(amtEl.value);
+
+        if (!date) { alert("Date daaliye."); return; }
+        if (!vendor) { alert("Vendor name daaliye."); return; }
+        if (!name) { alert("Item name daaliye."); return; }
+        if (!amount || amount <= 0) { alert("Amount sahi daaliye."); return; }
+
+        const entry = {
+          id: "E" + Date.now() + Math.random().toString(16).slice(2),
+          date, vendor, name, amount
+        };
+        state.extras.push(entry);
+        saveState();
+        renderAll();
+
+        nameEl.value = "";
+        amtEl.value = "0";
+      });
+    }
+
+    function setupCutForm() {
+      const areaEl = document.getElementById("cutArea");
+      const prevEl = document.getElementById("cutPreview");
+
+      function updateCutPrev() {
+        const a = parseFloat(areaEl.value) || 0;
+        const charge = a * CUT_RATE;
+        prevEl.textContent = "Cutting charge: " + money(charge);
+      }
+
+      areaEl.addEventListener("input", updateCutPrev);
+      updateCutPrev();
+
+      document.getElementById("addCutBtn").addEventListener("click", () => {
+        const date = document.getElementById("cutDate").value;
+        const vendor = document.getElementById("cutVendor").value.trim();
+        const material = document.getElementById("cutMaterial").value;
+        const area = parseFloat(areaEl.value);
+        const desc = document.getElementById("cutDesc").value.trim();
+
+        if (!date) { alert("Date daaliye."); return; }
+        if (!vendor) { alert("Cutter ka naam daaliye."); return; }
+        if (!area || area <= 0) { alert("Area sq ft sahi daaliye."); return; }
+
+        const entry = {
+          id: "C" + Date.now() + Math.random().toString(16).slice(2),
+          date, vendor, material, area, description: desc
+        };
+        state.cuts.push(entry);
+        saveState();
+        renderAll();
+        document.getElementById("cutDesc").value = "";
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const d1 = document.getElementById("purchaseDate");
+      const d2 = document.getElementById("cutDate");
+      const d3 = document.getElementById("extraDate");
+      if (d1) d1.value = today;
+      if (d2) d2.value = today;
+      if (d3) d3.value = today;
+
+      loadState();
+      setupPurchaseForm();
+      setupExtraForm();
+      setupCutForm();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
